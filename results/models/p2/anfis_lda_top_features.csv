@@ -1,0 +1,6 @@
+component,explained_ratio,top_features
+LD1,0.49422297855312913,"aVL_energy (-3.30), spec_band0_rel (-2.50), spec_band1_rel (-1.76), rr_median (+1.68), III_energy (+1.62)"
+LD2,0.3010485148384308,"aVL_energy (-2.09), I_energy (+1.97), spec_band0_rel (-1.46), I_t_amp (-1.13), aVR_std (+0.90)"
+LD3,0.08123659316606889,"spec_band0_rel (+6.48), spec_band1_rel (+3.40), spec_centroid (+3.04), wav_a5_rel (+2.41), aVR_energy (+1.54)"
+LD4,0.06837431490850433,"rmssd (-2.15), spec_band0_rel (+1.78), hr_mean (+1.59), spec_band1_rel (+1.19), rr_irregularity (+1.19)"
+LD5,0.05511759853386669,"rr_std (-4.64), rmssd (+4.58), spec_band0_rel (-4.24), spec_band1_rel (-2.55), rr_irregularity (-2.14)"
