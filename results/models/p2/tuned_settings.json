@@ -1,0 +1,29 @@
+{
+  "lvq": {
+    "default": {
+      "n_prototypes": 5,
+      "learning_rate": 0.05,
+      "epochs": 20
+    },
+    "random": {
+      "n_prototypes": 1,
+      "learning_rate": 0.005036539031445039,
+      "epochs": 11
+    },
+    "ga": {
+      "n_prototypes": 1,
+      "learning_rate": 0.02840557730892404,
+      "epochs": 15
+    },
+    "pso": {
+      "n_prototypes": 1,
+      "learning_rate": 0.00548473462683076,
+      "epochs": 18
+    },
+    "gwo": {
+      "n_prototypes": 1,
+      "learning_rate": 0.007640089715203114,
+      "epochs": 5
+    }
+  }
+}
