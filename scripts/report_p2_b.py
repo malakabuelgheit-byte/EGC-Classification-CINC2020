@@ -18,6 +18,8 @@ som = pd.read_csv(P2 / "clustering_som.csv").set_index("space"); kk = pd.read_cs
 dbs = pd.read_csv(P2 / "clustering_dbscan_sweep.csv"); a = pd.read_csv(P2 / "anfis_cv.csv").set_index("n_mfs")
 rules = pd.read_csv(P2 / "anfis_rules.csv"); top = pd.read_csv(P2 / "anfis_lda_top_features.csv")
 ref = pd.read_csv(ROOT / "results/models/table_cv_test_sets_abc.csv", index_col=0)
+amb = pd.read_csv(P2 / "clustering_fcm_ambiguous.csv").true_class.value_counts(normalize=True)
+oof = pd.read_parquet(P2 / "anfis_oof_mf2.parquet"); cm = pd.crosstab(oof.y_true, oof.y_pred)
 
 
 def get(space, method, setting):
@@ -122,12 +124,14 @@ P("Fuzzy c-means (written in NumPy) is a soft version of K-means: every record b
   f"PCA10 and {f.loc[('LDA5',1.1),'ari_vs_kmeans']:.2f} on LDA5).")
 P(f"The partition coefficient (1 = crisp, 1/k = {1/6:.3f} = completely fuzzy) shows the effect of m. On LDA5 it "
   f"falls from {f.loc[('LDA5',1.5),'partition_coefficient']:.2f} at m = 1.5 to {f.loc[('LDA5',2.0),'partition_coefficient']:.2f} "
-  f"at m = 2 and {f.loc[('LDA5',2.5),'partition_coefficient']:.2f} at m = 2.5, while ARI stays near 0.5. On PCA10 it is "
+  f"at m = 2 and {f.loc[('LDA5',2.5),'partition_coefficient']:.2f} at m = 2.5, while ARI stays near 0.5. At m = 2.5 some centres merge, so only "
+  f"{int(f.loc[('LDA5',2.5),'n_clusters'])} distinct clusters remain. On PCA10 it is "
   f"already {f.loc[('PCA10',1.5),'partition_coefficient']:.2f} at m = 1.5 and exactly {f.loc[('PCA10',2.0),'partition_coefficient']:.3f} "
   "at m = 2 and 2.5: every record belongs equally to every cluster, so the centres have collapsed onto the data mean. "
   "This is a known weakness of fuzzy c-means in higher dimensions, where distances become similar, and a sign that "
-  "PCA10 has no clear cluster structure. The records with the most even memberships are mostly IAVB, PAC and SB "
-  "(Figure 42), the classes that differ from normal rhythm by a single measurement.")
+  "PCA10 has no clear cluster structure. Among the 200 most ambiguous records on LDA5 (Figure 42), IAVB "
+  f"({amb['IAVB']:.1%}) and PAC ({amb['PAC']:.1%}) appear at about twice their normal share. RBBB is the largest "
+  f"group ({amb['RBBB']:.1%}), close to its normal share.")
 fig("42_fcm_memberships.png", "Figure 42. Fuzzy c-means on LDA5: memberships of every record (m = 2), the distribution of each record's highest membership for m = 1.5, 2 and 2.5, and the classes of the 200 most ambiguous records.")
 
 H("Self-organising map (SOM)", 2)
@@ -178,8 +182,8 @@ B(f" in the unsupervised PCA10 space the best ARI is {c[c.space=='PCA10'].ari.ma
 B(f" in the LDA5 space, the centroid-based methods (K-means {km_l.ari:.2f}, SOM {s6_l.ari:.2f}, fuzzy c-means "
   f"{f.loc[('LDA5',1.5),'ari']:.2f}, Ward {w_l.ari:.2f}) recover the diagnoses moderately well. That structure comes "
   "from the labels LDA used, so it is not an unsupervised discovery.", "Supervised reduction helps a lot:")
-B(" RBBB and AF are recovered by almost every method in both spaces; IAVB, PAC and SB mix with normal rhythm. "
-  "This matches the classifiers' confusion matrices.", "The same classes are easy and hard:")
+B(" on PCA10, AF is the easiest class for K-means, fuzzy c-means and the SOM. On LDA5, K-means, Ward, fuzzy "
+  "c-means and the SOM recover most classes moderately well, and PAC is the weakest.", "Some classes are easier than others:")
 B(" methods that assume dense, separated groups (DBSCAN, average and complete linkage) fail, and high silhouette "
   "values can hide a useless partition. Clustering alone could not diagnose these conditions; supervised models are "
   "needed.", "Density and outlier-sensitive methods fail:")
@@ -218,8 +222,9 @@ P(f"ANFIS with 32 rules reaches CV macro-F1 {a2.f1_macro_val_mean:.3f} ± {a2.f1
   f"gap is {a2.f1_macro_train_mean - a2.f1_macro_val_mean:.3f}, so it is not overfitting. With three membership "
   f"functions (243 rules, 8,778 parameters) the CV score drops to {a3.f1_macro_val_mean:.3f}: more rules add parameters "
   "but no accuracy, and only early stopping keeps the gap small. The out-of-fold confusion matrix (Figure 49b) shows "
-  "the same pattern as the other models: AF, SB and RBBB are recognised best, and PAC and IAVB are confused with "
-  "normal rhythm and with each other.")
+  "that AF, SB and RBBB are recognised best. PAC is most often mistaken for AF "
+  f"({cm.loc['PAC','AF']} records) and then normal rhythm ({cm.loc['PAC','NSR']}). IAVB errors are spread across SB "
+  f"({cm.loc['IAVB','SB']}), PAC ({cm.loc['IAVB','PAC']}) and normal rhythm ({cm.loc['IAVB','NSR']}).")
 fig("48_anfis_training_mfs.png", "Figure 48. ANFIS training curve (early stopping) and the learned 'low' and 'high' membership functions on each LDA input.", 6.5)
 fig("49b_anfis_confusion_cv.png", "Figure 49b. ANFIS out-of-fold confusion matrix over the 5 folds (counts and recall).", 5.8)
 H("Learned rules", 2)

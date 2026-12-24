@@ -33,7 +33,11 @@ Every number below comes from the CSVs in this folder; rerun `scripts/run_p2_clu
 - K-means silhouette is highest at k = 2 in both spaces; on LDA5 the ARI peaks at k = 6.
 - SOM on LDA5: quantization error 1.24, topographic error 0.15.
 - Best DBSCAN setting in the whole sweep: ARI 0.21, but 23% of the records marked as noise.
-- Easy classes for clustering: RBBB, AF. Hard: IAVB, PAC, SB (mix with NSR).
+- PCA10: AF is the easiest class for K-means, fuzzy c-means and the SOM (SOM keeps only 34% of RBBB in one group).
+- LDA5: K-means, Ward, fuzzy c-means and the SOM recover most classes moderately well; PAC is the weakest.
+- FCM on LDA5 at m = 2.5: centres merge, 4 distinct clusters.
+- 200 most ambiguous FCM records (LDA5, m = 2): RBBB 26.5%, IAVB 23.5%, PAC 21.5% (IAVB and PAC about twice their normal share).
+- ANFIS errors: PAC -> AF 57, PAC -> NSR 42; IAVB -> SB 45, PAC 38, NSR 35.
 
 ## ANFIS
 - First-order Takagi-Sugeno, PyTorch; inputs = 5 LDA components; 2 Gaussian MFs per input → 32 rules, 1,172 parameters.
